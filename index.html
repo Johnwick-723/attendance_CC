@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172337">
+  <title>Class Attendance | M.Sc. CS A</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">M.Sc. Computer Science</p>
+        <h1>Class Attendance</h1>
+        <p class="subheading">M.Sc. CS A · Attendance register</p>
+      </div>
+      <div class="top-actions">
+        <button class="button button-ghost" id="backupBtn" type="button">Export backup</button>
+        <button class="button button-ghost" id="restoreBtn" type="button">Import backup</button>
+        <input id="restoreInput" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="date-panel panel">
+        <div class="date-field">
+          <label for="attendanceDate">Attendance date</label>
+          <input id="attendanceDate" type="date">
+        </div>
+        <div class="date-hint" id="dateHint">New date · Everyone is marked present by default</div>
+      </section>
+
+      <section class="stats-grid" aria-label="Attendance summary">
+        <article class="stat-card">
+          <span class="stat-label">Total students</span>
+          <strong id="totalCount">41</strong>
+        </article>
+        <article class="stat-card stat-present">
+          <span class="stat-label">Present</span>
+          <strong id="presentCount">41</strong>
+        </article>
+        <article class="stat-card stat-absent">
+          <span class="stat-label">Absent</span>
+          <strong id="absentCount">0</strong>
+        </article>
+      </section>
+
+      <section class="panel toolbar">
+        <div>
+          <h2>Student list</h2>
+          <p class="muted" id="listDescription">Mark absent students. Everyone starts as present.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button class="button button-light" id="markAllPresentBtn" type="button">Mark all present</button>
+          <button class="button button-primary" id="downloadPdfBtn" type="button">Export PDF</button>
+          <button class="button button-light" id="downloadExcelBtn" type="button">Export Excel</button>
+        </div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="list-controls">
+          <div class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search register number or name…" autocomplete="off">
+          </div>
+          <select id="filterSelect" aria-label="Filter students">
+            <option value="all">All students</option>
+            <option value="present">Present</option>
+            <option value="absent">Absent</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th class="number-col">#</th><th>Register number</th><th>Student name</th><th class="status-col">Attendance</th></tr>
+            </thead>
+            <tbody id="studentRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden>No students match your search.</div>
+        </div>
+        <div class="absentees-block">
+          <div class="absentees-heading">
+            <div><h3>Absentees</h3><p class="muted">Students marked absent for this date</p></div>
+            <span class="count-pill" id="absenteePill">0 absent</span>
+          </div>
+          <div id="absenteeNames" class="absentee-names"><span class="muted">No absentees.</span></div>
+        </div>
+      </section>
+
+      <section class="panel management-panel">
+        <div class="section-heading">
+          <div><h2>Manage students</h2><p class="muted">Changes apply to new attendance dates. Existing dates keep their saved student list.</p></div>
+          <button class="button button-light" id="toggleManageBtn" type="button">Add / remove</button>
+        </div>
+        <div id="manageArea" hidden>
+          <form id="addStudentForm" class="add-form">
+            <div><label for="newDno">D.No</label><input id="newDno" type="number" min="1" max="99" required placeholder="e.g. 50"></div>
+            <div><label for="newStudentName">Student name</label><input id="newStudentName" required maxlength="80" placeholder="Student full name"></div>
+            <button class="button button-primary" type="submit">Add student</button>
+          </form>
+          <div class="manage-list" id="manageStudentList"></div>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="section-heading">
+          <div><h2>Saved attendance dates</h2><p class="muted">Choose a saved date to view or edit it.</p></div>
+          <span class="count-pill" id="savedDatesCount">0 records</span>
+        </div>
+        <div id="historyList" class="history-list"><p class="muted">No attendance records saved yet.</p></div>
+      </section>
+
+      <footer class="footer-note">
+        <span>Saved automatically in this browser.</span>
+        <span id="saveStatus" role="status">All changes saved</span>
+      </footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
